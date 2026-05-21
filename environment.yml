@@ -1,0 +1,9 @@
+name: methagingdb-sql-aging-explorer
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.10
+  - duckdb>=1.0.0
+  - pandas>=2.0.0
+  - requests>=2.31.0
+  - pillow>=10.0.0

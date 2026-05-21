@@ -1,0 +1,47 @@
+# Raw and regenerated data
+data/raw/*
+data/processed/*
+!data/raw/README.md
+!data/processed/README.md
+
+# Local databases and large analytical outputs
+*.duckdb
+*.sqlite
+*.db
+*.parquet
+*.h5
+*.hdf5
+*.rds
+*.RData
+*.tar
+*.tar.gz
+*.zip
+*.gz
+
+# Temporary outputs
+outputs/figures/*.tmp
+outputs/tables/*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments and secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

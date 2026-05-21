@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>A SQL Explorer of Tissue-Specific DNA Methylation Aging Signatures</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <p class="eyebrow">SQL Portfolio Project</p>
+      <h1>A SQL Explorer of Tissue-Specific DNA Methylation Aging Signatures</h1>
+      <p class="tagline">Transforming methylation-aging resources into a searchable SQL database for biological aging research.</p>
+      <nav aria-label="Project links">
+        <a href="https://github.com/Aaliyaahamed/methagingdb-sql-aging-explorer">GitHub</a>
+        <a href="https://methagingdb.biox-nku.cn/">Data source</a>
+        <a href="../docs/feasibility_report.md">Feasibility report</a>
+      </nav>
+    </header>
+
+    <main>
+      <section>
+        <h2>Project Motivation</h2>
+        <p>
+          DNA methylation is a major molecular signal in biological aging research. This project
+          structures MethAgingDB metadata and selected aging-associated methylation summaries into
+          relational tables so that CpG sites, genes, tissues, species, and biological categories
+          can be queried transparently.
+        </p>
+      </section>
+
+      <section>
+        <h2>Research Question</h2>
+        <p>
+          Which CpG sites, genes, tissues, and species show recurring DNA methylation aging
+          signatures, and how do these signatures relate to telomere biology, cellular senescence,
+          stress biology, inflammation, mitochondrial biology, and epigenetic clocks?
+        </p>
+      </section>
+
+      <section>
+        <h2>Data Source</h2>
+        <p>
+          The primary source is MethAgingDB, published in Scientific Data in 2025. The portfolio
+          uses public metadata and filtered DMS/DMR query exports rather than committing large raw
+          methylation matrices. The full Zenodo release is open but approximately 31 GB, so this
+          project is intentionally scoped for a reproducible SQL subset.
+        </p>
+      </section>
+
+      <section>
+        <h2>SQL Pipeline</h2>
+        <ol class="pipeline">
+          <li>Public MethAgingDB exports or small API demo files</li>
+          <li>Python cleaning scripts</li>
+          <li>DuckDB relational database</li>
+          <li>SQL views and analysis queries</li>
+          <li>Exported tables and optional figures</li>
+          <li>Portfolio website summary</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Schema Overview</h2>
+        <p>
+          The database separates study metadata, CpG probe annotations, methylation signatures,
+          DMR-style regions, curated biological gene sets, epigenetic clock metadata, and optional
+          clock CpG coefficients.
+        </p>
+        <ul class="compact-list">
+          <li><code>datasets</code></li>
+          <li><code>cpg_sites</code></li>
+          <li><code>methylation_signatures</code></li>
+          <li><code>differential_regions</code></li>
+          <li><code>genes</code> and <code>gene_sets</code></li>
+          <li><code>epigenetic_clocks</code> and <code>epigenetic_clock_features</code></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Key Results</h2>
+        <p class="pending">
+          The included output tables were generated from the small public API demo subset and should
+          be interpreted as portfolio-scale examples, not full MethAgingDB findings. Broader results
+          can be regenerated after importing additional local MethAgingDB exports.
+        </p>
+        <ul class="compact-list">
+          <li>Top aging-associated CpG sites</li>
+          <li>Top aging-associated genes</li>
+          <li>Tissue-specific signature counts</li>
+          <li>Telomere, senescence, stress, inflammation, and mitochondrial subsets</li>
+          <li>Clock overlap when CpG-level clock features are supplied</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Example SQL Queries</h2>
+        <pre><code>WITH ranked_genes AS (
+    SELECT
+        gene_symbol,
+        aging_cpg_count,
+        signature_count,
+        RANK() OVER (
+            ORDER BY aging_cpg_count DESC, signature_count DESC
+        ) AS gene_rank
+    FROM view_top_aging_genes
+    WHERE gene_symbol &lt;&gt; 'UNMAPPED'
+)
+SELECT *
+FROM ranked_genes
+WHERE gene_rank &lt;= 20;</code></pre>
+
+        <pre><code>SELECT
+    gene_symbol,
+    COUNT(DISTINCT cpg_id) AS cpg_count,
+    COUNT(DISTINCT tissue) AS tissue_count,
+    MIN(p_value) AS best_p_value
+FROM view_telomere_related_signatures
+GROUP BY gene_symbol
+ORDER BY cpg_count DESC, tissue_count DESC;</code></pre>
+      </section>
+
+      <section>
+        <h2>Skills Demonstrated</h2>
+        <ul class="compact-list">
+          <li>DuckDB and analytical SQL</li>
+          <li>Relational schema design</li>
+          <li>Biological metadata normalization</li>
+          <li>CTEs, joins, aggregations, and window functions</li>
+          <li>Reproducible Python data cleaning</li>
+          <li>Research-style feature table construction</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Limitations</h2>
+        <p>
+          This is an exploratory portfolio-scale analysis, not a validated epigenetic clock or a
+          discovery claim. Results depend on the locally imported MethAgingDB subset and may reflect
+          tissue imbalance, platform differences, cross-study heterogeneity, and public export limits.
+        </p>
+      </section>
+
+      <section>
+        <h2>Reproducibility</h2>
+        <pre><code>python scripts/01_download_or_import_data.py --api-demo
+python scripts/02_clean_data.py
+python scripts/03_build_database.py
+python scripts/04_export_results.py</code></pre>
+      </section>
+
+      <section>
+        <h2>Author</h2>
+        <p>
+          Aaliya Ahamed, PhD Student in Biobehavioral Health at Penn State University.
+          Research interests include digital biomarkers, biological aging, telomere biology,
+          DNA methylation, epigenetic clocks, and computational health.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
